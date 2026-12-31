@@ -306,6 +306,6 @@ Drops should be 0. A low frame rate with no drops means WoW itself was rendering
 - Microphone and voice chat aren't recorded.
 - Hotkeys are fixed.
 
-## Development
+## AI disclosure
 
 WoW Session Recorder's implementation, tests, and documentation were developed with AI assistance.

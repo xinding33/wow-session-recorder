@@ -55,6 +55,50 @@ extension NSApplication {
 
 enum WindowID {
     static let library = "library"
+    /// SwiftUI's own, for the `Settings` scene.
+    static let settings = "com_apple_SwiftUI_Settings_window"
+}
+
+extension OpenWindowAction {
+    /// Opens the library, or finds it if it's already open, and puts it in front of every
+    /// other app.
+    @MainActor
+    func library() {
+        // Only a regular app gets a Dock icon, and the library should have one from the start.
+        NSApp.setActivationPolicy(.regular)
+        self(id: WindowID.library)
+        NSApp.bringForward(WindowID.library)
+    }
+}
+
+extension OpenSettingsAction {
+    /// Opens settings, or finds them if they're already open, in front of every other app.
+    @MainActor
+    func inFront() {
+        self()
+        NSApp.bringForward(WindowID.settings)
+    }
+}
+
+extension NSApplication {
+    /// Focuses a window that was just asked to open from the menu bar.
+    ///
+    /// A menu bar click doesn't make this the active app, and macOS turns down `activate()` from
+    /// an app that isn't, so this uses the older call, which macOS 27 still honors. It waits for
+    /// the next turn of the run loop, when the window exists.
+    fileprivate func bringForward(_ windowID: String) {
+        DispatchQueue.main.async {
+            self.activate(ignoringOtherApps: true)
+            // SwiftUI may add a suffix to a scene's ID.
+            guard let window = self.windows.first(where: {
+                $0.identifier?.rawValue.hasPrefix(windowID) == true
+            }) else { return }
+            if window.isMiniaturized { window.deminiaturize(nil) }
+            window.makeKeyAndOrderFront(nil)
+            // Raises it even if macOS stops honoring the activation.
+            window.orderFrontRegardless()
+        }
+    }
 }
 
 @MainActor
