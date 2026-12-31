@@ -30,7 +30,7 @@ struct MenuBarLabel: View {
                 // Show the library once so first-time users find the app.
                 if !model.settings.hasLaunchedBefore {
                     model.settings.hasLaunchedBefore = true
-                    openWindow(id: WindowID.library)
+                    openWindow.library()
                 }
             }
     }
@@ -39,6 +39,7 @@ struct MenuBarLabel: View {
 struct MenuBarContent: View {
     @Environment(AppModel.self) private var model
     @Environment(\.openWindow) private var openWindow
+    @Environment(\.openSettings) private var openSettings
 
     var body: some View {
         Text(model.captureState.statusText)
@@ -71,12 +72,9 @@ struct MenuBarContent: View {
 
         Divider()
 
-        Button("Open Library…") {
-            openWindow(id: WindowID.library)
-            NSApp.activate()
-        }
-        .keyboardShortcut("l")
-        SettingsLink { Text("Settings…") }
+        Button("Open Library…") { openWindow.library() }
+            .keyboardShortcut("l")
+        Button("Settings…") { openSettings.inFront() }
             .keyboardShortcut(",")
 
         Divider()

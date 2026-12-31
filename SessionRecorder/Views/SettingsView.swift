@@ -11,7 +11,6 @@ struct SettingsView: View {
             Tab("Updates", systemImage: "arrow.triangle.2.circlepath") { UpdateSettings() }
         }
         .frame(width: 520)
-        .onAppear { NSApp.activate() }
     }
 }
 

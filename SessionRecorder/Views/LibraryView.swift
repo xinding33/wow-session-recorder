@@ -74,8 +74,8 @@ struct LibraryView: View {
         }
         .onAppear {
             // Behave like a regular app (Dock icon, ⌘-Tab) while the library is open.
+            // `OpenWindowAction.library` brings it to the front.
             NSApp.setActivationPolicy(.regular)
-            NSApp.activate()
             model.libraryVisibilityChanged(true)
         }
         .onDisappear {
